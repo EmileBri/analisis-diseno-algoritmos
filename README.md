@@ -1,6 +1,6 @@
 # Análisis y Diseño de Algoritmos, 1° cuatrimestre MCID
 
-Implementaciones de la materia Análisis y Diseño de Algoritmos, Maestría en Ciencias e Ingeniería de Datos (MCID). Los primeros ejercicios son en JavaScript; a partir de la Tarea 06 el trabajo pasa a Python.
+Implementaciones de la materia Análisis y Diseño de Algoritmos, Maestría en Ciencias e Ingeniería de Datos (MCID, FIC-UAT). Los primeros ejercicios son en JavaScript; a partir de la Tarea 06 el trabajo pasa a Python.
 
 ## Contenido
 
