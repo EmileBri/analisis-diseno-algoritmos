@@ -1,0 +1,14 @@
+*.docx
+*.pptx
+*.pdf
+*.xlsx
+*.xlsx
+*.png
+*.jpeg
+*.jpg
+*.svg
+.idea/
+__pycache__/
+.DS_Store
+*.zip
+*.rar

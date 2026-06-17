@@ -1,0 +1,257 @@
+function multiplicarMatrices(A, B) {
+    let filasA = A.length;
+    let columnasA = A[0].length;
+    let filasB = B.length;
+    let columnasB = B[0].length;
+    
+    if (columnasA !== filasB) {
+        return null;
+    }
+    
+    let resultado = [];
+    for (let i = 0; i < filasA; i++) {
+        let fila = [];
+        for (let j = 0; j < columnasB; j++) {
+            let suma = 0;
+            for (let k = 0; k < columnasA; k++) {
+                suma += A[i][k] * B[k][j];
+            }
+            fila.push(suma);
+        }
+        resultado.push(fila);
+    }
+    
+    return resultado;
+}
+
+// Implementación del método de Strassen
+function strassenMultiply(A, B) {
+    let n = A.length;
+    
+    // Caso base para matrices pequeñas
+    if (n <= 64) {
+        return multiplicarMatrices(A, B);
+    }
+    
+    // Dividir matrices en submatrices
+    let nuevoTam = Math.floor(n / 2);
+    
+    let A11 = new Array(nuevoTam);
+    let A12 = new Array(nuevoTam);
+    let A21 = new Array(nuevoTam);
+    let A22 = new Array(nuevoTam);
+    let B11 = new Array(nuevoTam);
+    let B12 = new Array(nuevoTam);
+    let B21 = new Array(nuevoTam);
+    let B22 = new Array(nuevoTam);
+    
+    for (let i = 0; i < nuevoTam; i++) {
+        A11[i] = new Array(nuevoTam);
+        A12[i] = new Array(nuevoTam);
+        A21[i] = new Array(nuevoTam);
+        A22[i] = new Array(nuevoTam);
+        B11[i] = new Array(nuevoTam);
+        B12[i] = new Array(nuevoTam);
+        B21[i] = new Array(nuevoTam);
+        B22[i] = new Array(nuevoTam);
+        
+        for (let j = 0; j < nuevoTam; j++) {
+            A11[i][j] = A[i][j];
+            A12[i][j] = A[i][j + nuevoTam];
+            A21[i][j] = A[i + nuevoTam][j];
+            A22[i][j] = A[i + nuevoTam][j + nuevoTam];
+            
+            B11[i][j] = B[i][j];
+            B12[i][j] = B[i][j + nuevoTam];
+            B21[i][j] = B[i + nuevoTam][j];
+            B22[i][j] = B[i + nuevoTam][j + nuevoTam];
+        }
+    }
+    
+    // Calcular los productos de Strassen
+    let M1 = strassenMultiply(sumarMatrices(A11, A22), sumarMatrices(B11, B22));
+    let M2 = strassenMultiply(sumarMatrices(A21, A22), B11);
+    let M3 = strassenMultiply(A11, restarMatrices(B12, B22));
+    let M4 = strassenMultiply(A22, restarMatrices(B21, B11));
+    let M5 = strassenMultiply(sumarMatrices(A11, A12), B22);
+    let M6 = strassenMultiply(restarMatrices(A21, A11), sumarMatrices(B11, B12));
+    let M7 = strassenMultiply(restarMatrices(A12, A22), sumarMatrices(B21, B22));
+    
+    // Calcular submatrices del resultado
+    let C11 = sumarMatrices(restarMatrices(sumarMatrices(M1, M4), M5), M7);
+    let C12 = sumarMatrices(M3, M5);
+    let C21 = sumarMatrices(M2, M4);
+    let C22 = sumarMatrices(restarMatrices(sumarMatrices(M1, M3), M2), M6);
+    
+    // Combinar submatrices en el resultado final
+    let C = new Array(n);
+    for (let i = 0; i < n; i++) {
+        C[i] = new Array(n);
+    }
+    
+    for (let i = 0; i < nuevoTam; i++) {
+        for (let j = 0; j < nuevoTam; j++) {
+            C[i][j] = C11[i][j];
+            C[i][j + nuevoTam] = C12[i][j];
+            C[i + nuevoTam][j] = C21[i][j];
+            C[i + nuevoTam][j + nuevoTam] = C22[i][j];
+        }
+    }
+    
+    return C;
+}
+
+function sumarMatrices(A, B) {
+    let n = A.length;
+    let resultado = new Array(n);
+    for (let i = 0; i < n; i++) {
+        resultado[i] = new Array(n);
+        for (let j = 0; j < n; j++) {
+            resultado[i][j] = A[i][j] + B[i][j];
+        }
+    }
+    return resultado;
+}
+
+function restarMatrices(A, B) {
+    let n = A.length;
+    let resultado = new Array(n);
+    for (let i = 0; i < n; i++) {
+        resultado[i] = new Array(n);
+        for (let j = 0; j < n; j++) {
+            resultado[i][j] = A[i][j] - B[i][j];
+        }
+    }
+    return resultado;
+}
+
+function generarMatriz(filas, columnas) {
+    let matriz = [];
+    for (let i = 0; i < filas; i++) {
+        let fila = [];
+        for (let j = 0; j < columnas; j++) {
+            fila.push(Math.floor(Math.random() * 10) + 1);
+        }
+        matriz.push(fila);
+    }
+    return matriz;
+}
+
+function medirTiempo(A, B, metodo) {
+    let inicio = performance.now();
+    metodo(A, B);
+    let fin = performance.now();
+    return fin - inicio;
+}
+
+function ejecutar50Veces(A, B, metodo) {
+    let tiempos = [];
+    for (let i = 0; i < 50; i++) {
+        tiempos.push(medirTiempo(A, B, metodo));
+    }
+    return tiempos;
+}
+
+function calcularMediana(tiempos) {
+    tiempos.sort((a, b) => a - b);
+    let mitad = Math.floor(tiempos.length / 2);
+    
+    if (tiempos.length % 2 === 1) {
+        return tiempos[mitad];
+    } else {
+        return (tiempos[mitad - 1] + tiempos[mitad]) / 2;
+    }
+}
+
+function main() {
+    // Reutilizar las matrices pre-generadas (50-60)
+    let matriz1A = generarMatriz(50, 55);
+    let matriz1B = generarMatriz(55, 60);
+    
+    let matriz2A = generarMatriz(60, 52);
+    let matriz2B = generarMatriz(52, 58);
+    
+    let matriz3A = generarMatriz(55, 60);
+    let matriz3B = generarMatriz(60, 50);
+    
+    let matriz4A = generarMatriz(58, 54);
+    let matriz4B = generarMatriz(54, 56);
+    
+    let matriz5A = generarMatriz(52, 58);
+    let matriz5B = generarMatriz(58, 53);
+
+    console.log("COMPARACIÓN: Método Estándar vs Strassen");
+    console.log("Usando las mismas matrices pre-generadas");
+    console.log("");
+
+    let resultados = [];
+
+    // Probar ambos métodos en cada conjunto de matrices
+    for (let i = 1; i <= 5; i++) {
+        console.log(`=== PRUEBA ${i} ===`);
+        
+        let A, B, dimensiones;
+        switch(i) {
+            case 1: A = matriz1A; B = matriz1B; dimensiones = "50x55 * 55x60"; break;
+            case 2: A = matriz2A; B = matriz2B; dimensiones = "60x52 * 52x58"; break;
+            case 3: A = matriz3A; B = matriz3B; dimensiones = "55x60 * 60x50"; break;
+            case 4: A = matriz4A; B = matriz4B; dimensiones = "58x54 * 54x56"; break;
+            case 5: A = matriz5A; B = matriz5B; dimensiones = "52x58 * 58x53"; break;
+        }
+
+        // Método estándar
+        console.log("Método Estándar:");
+        let tiemposEstandar = ejecutar50Veces(A, B, multiplicarMatrices);
+        let medianaEstandar = calcularMediana(tiemposEstandar);
+        console.log("Tiempo mediano:", medianaEstandar.toFixed(6), "ms");
+
+        // Método Strassen
+        console.log("Método Strassen:");
+        let tiemposStrassen = ejecutar50Veces(A, B, strassenMultiply);
+        let medianaStrassen = calcularMediana(tiemposStrassen);
+        console.log("Tiempo mediano:", medianaStrassen.toFixed(6), "ms");
+
+        // Comparación
+        let diferencia = medianaEstandar - medianaStrassen;
+        let porcentaje = (diferencia / medianaEstandar) * 100;
+        let masRapido = diferencia > 0 ? "Strassen" : "Estándar";
+        
+        console.log(`Resultado: ${masRapido} es ${Math.abs(porcentaje).toFixed(2)}% más rápido`);
+        console.log("");
+
+        resultados.push({
+            prueba: i,
+            dimensiones: dimensiones,
+            estandar: medianaEstandar,
+            strassen: medianaStrassen,
+            diferencia: diferencia,
+            porcentaje: porcentaje,
+            masRapido: masRapido
+        });
+    }
+
+    // Análisis final
+    console.log("=== ANÁLISIS COMPARATIVO ===");
+    console.log("");
+    
+    let victoriasEstandar = resultados.filter(r => r.masRapido === "Estándar").length;
+    let victoriasStrassen = resultados.filter(r => r.masRapido === "Strassen").length;
+    
+    console.log(`Victorias Método Estándar: ${victoriasEstandar}/5`);
+    console.log(`Victorias Método Strassen: ${victoriasStrassen}/5`);
+    console.log("");
+
+    console.log("Tabla de resultados detallada:");
+    console.log("Prueba | Dimensiones         | Estándar (ms) | Strassen (ms) | Más rápido    | Diferencia");
+    console.log("-------|---------------------|---------------|---------------|---------------|-----------");
+    
+    resultados.forEach(r => {
+        console.log(
+            `${r.prueba.toString().padEnd(6)}| ${r.dimensiones.padEnd(19)}| ${r.estandar.toFixed(6).padEnd(13)}| ${r.strassen.toFixed(6).padEnd(13)}| ${r.masRapido.padEnd(13)}| ${r.diferencia.toFixed(6)} ms`
+        );
+    });
+
+    
+}
+
+main();
