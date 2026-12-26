@@ -7,6 +7,10 @@ import sys
 import os
 import signal
 from contextlib import contextmanager
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "sample_data"
 
 # Configurar límite de recursión para Quicksort con arreglos grandes
 sys.setrecursionlimit(1000000)
@@ -46,9 +50,9 @@ class ComparadorAlgoritmos:
     def verificar_archivos(self):
         """Verifica que los archivos existan y muestra información detallada"""
         archivos = {
-            "data1.csv": "sample_data/data1.csv",
-            "data2.csv": "sample_data/data2.csv", 
-            "data4.csv": "sample_data/data4.csv"
+            "data.csv": str(DATA_DIR / "data.csv"),
+            "data2.csv": str(DATA_DIR / "data2.csv"),
+            "data4.csv": str(DATA_DIR / "data4.csv"),
         }
         
         print("VERIFICACIÓN DETALLADA DE ARCHIVOS")
@@ -132,9 +136,9 @@ class ComparadorAlgoritmos:
         print()
         
         # Cargar archivos (todos en una línea)
-        self.arreglo_datos1 = self.cargar_archivo_una_linea("sample_data/data1.csv")
-        self.arreglo_datos2 = self.cargar_archivo_una_linea("sample_data/data2.csv")
-        self.arreglo_datos4 = self.cargar_archivo_grande_una_linea("sample_data/data4.csv")
+        self.arreglo_datos1 = self.cargar_archivo_una_linea(str(DATA_DIR / "data.csv"))
+        self.arreglo_datos2 = self.cargar_archivo_una_linea(str(DATA_DIR / "data2.csv"))
+        self.arreglo_datos4 = self.cargar_archivo_grande_una_linea(str(DATA_DIR / "data4.csv"))
         
         # Tamaños esperados basados en la descripción
         tamaño_esperado_data1 = 50000     # Ajustar según verificación real
